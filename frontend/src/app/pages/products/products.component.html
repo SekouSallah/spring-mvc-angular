@@ -1,0 +1,135 @@
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="page-title mb-1">
+      <i class="bi bi-box-seam me-2" style="color: var(--primary);"></i>
+      Liste des produits
+    </h2>
+    <p class="text-muted mb-0" style="font-size: 0.9rem;">
+      <span class="badge bg-primary bg-opacity-10 text-primary me-2">{{ totalProducts() }} produit(s)</span>
+      <span class="badge bg-success bg-opacity-10 text-success">{{ selectedCount() }} sélectionné(s)</span>
+    </p>
+  </div>
+  <button class="btn btn-outline-primary" (click)="loadProducts()" [disabled]="loading">
+    <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+    Actualiser
+  </button>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="col-id">#</th>
+            <th scope="col">Désignation</th>
+            <th scope="col" class="col-price">Prix</th>
+            <th scope="col" class="col-status">Statut</th>
+            <th scope="col" class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of products; let i = index"
+              class="product-row"
+              [class.table-active]="product.selected">
+            <td class="text-muted fw-medium">{{ i + 1 }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="product-icon">
+                  <i class="bi bi-box"></i>
+                </div>
+                <span class="fw-medium">{{ product.name }}</span>
+              </div>
+            </td>
+            <td class="fw-semibold">{{ product.price | number:'1.2-2' }} DH</td>
+            <td>
+              <div class="form-check form-switch d-flex align-items-center gap-2 mb-0">
+                <input class="form-check-input"
+                       type="checkbox"
+                       role="switch"
+                       [checked]="product.selected"
+                       (change)="toggleSelected(product)"
+                       [id]="'switch-' + product.id">
+                <label [for]="'switch-' + product.id"
+                       class="small"
+                       [style.color]="product.selected ? 'var(--success)' : 'var(--gray-400)'">
+                  {{ product.selected ? 'Sélectionné' : 'Non sélectionné' }}
+                </label>
+              </div>
+            </td>
+            <td>
+              <button class="btn btn-outline-danger btn-sm"
+                      (click)="confirmDelete(product)"
+                      title="Supprimer ce produit">
+                <i class="bi bi-trash3"></i>
+                <span class="d-none d-md-inline ms-1">Supprimer</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && products.length === 0" class="text-center py-5">
+      <div style="font-size: 3rem; color: var(--gray-300);">
+        <i class="bi bi-inbox"></i>
+      </div>
+      <p class="text-muted mt-2 mb-0">Aucun produit disponible pour le moment.</p>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="text-muted mt-2 mb-0">Chargement des produits...</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show" *ngIf="showDeleteModal"></div>
+<div class="modal fade show d-block" *ngIf="showDeleteModal" tabindex="-1" style="z-index: 1055;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-body text-center py-4">
+        <div class="mb-3" style="font-size: 3rem; color: var(--danger);">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <h5 class="mb-2">Confirmer la suppression</h5>
+        <p class="text-muted mb-0" style="font-size: 0.95rem;">
+          Êtes-vous sûr de vouloir supprimer<br>
+          <strong class="text-dark">&laquo; {{ productToDelete?.name }} &raquo;</strong> ?
+        </p>
+        <p class="text-danger small mt-2 mb-0">
+          <i class="bi bi-info-circle"></i>
+          Cette action est irréversible.
+        </p>
+      </div>
+      <div class="modal-footer border-0 pt-0 justify-content-center pb-4">
+        <button type="button" class="btn btn-outline-secondary px-4" (click)="cancelDelete()">
+          <i class="bi bi-x-lg"></i> Annuler
+        </button>
+        <button type="button" class="btn btn-danger px-4" (click)="onDelete()">
+          <i class="bi bi-trash3"></i> Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1060;">
+  <div *ngIf="notification"
+       class="toast show border-0"
+       [class.bg-danger]="notification.type === 'danger'"
+       [class.bg-success]="notification.type === 'success'"
+       [class.bg-primary]="notification.type === 'info'"
+       style="color: white; min-width: 280px;">
+    <div class="toast-body d-flex align-items-center gap-2">
+      <i class="bi"
+         [class.bi-check-circle-fill]="notification.type === 'success'"
+         [class.bi-x-circle-fill]="notification.type === 'danger'"
+         [class.bi-info-circle-fill]="notification.type === 'info'"></i>
+      {{ notification.message }}
+      <button type="button" class="btn-close btn-close-white ms-auto" (click)="notification = null"></button>
+    </div>
+  </div>
+</div>

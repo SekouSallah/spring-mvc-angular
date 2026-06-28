@@ -1,0 +1,31 @@
+<header>
+  <nav class="navbar navbar-expand" style="background: linear-gradient(135deg, var(--dark), #0f172a);">
+    <div class="container">
+      <a class="navbar-brand-custom" routerLink="/">
+        <i class="bi bi-box-seam"></i>
+        <span>Gestion de Produits</span>
+      </a>
+      <div class="d-flex align-items-center">
+        <div class="navbar-separator"></div>
+        <a class="nav-link-custom" routerLink="/" routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }">
+          <i class="bi bi-house-door"></i> Accueil
+        </a>
+        <a class="nav-link-custom" routerLink="/products" routerLinkActive="active">
+          <i class="bi bi-list-ul"></i> Produits
+        </a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="container py-4">
+  <router-outlet />
+</main>
+
+<footer class="app-footer">
+  <div class="container">
+    <i class="bi bi-mortarboard-fill me-1"></i>
+    Application Spring Boot / Angular
+  </div>
+</footer>
